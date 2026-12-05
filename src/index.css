@@ -1,0 +1,202 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #0b0c11;
+    color: #e9e2d0;
+    font-family: 'IM Fell English', Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.pixel-canvas {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.font-medieval {
+  font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+}
+
+.font-story {
+  font-family: 'IM Fell English', Georgia, serif;
+}
+
+.font-pixel {
+  font-family: 'Silkscreen', ui-monospace, monospace;
+}
+
+/* Custom illuminated medieval slate panel */
+.haut-panel {
+  background: linear-gradient(180deg, rgba(20, 22, 30, 0.94) 0%, rgba(13, 15, 21, 0.96) 100%);
+  border: 2px solid #7d6741;
+  box-shadow:
+    inset 0 0 0 1px rgba(218, 184, 106, 0.22),
+    inset 0 12px 24px rgba(0, 0, 0, 0.45),
+    0 12px 38px rgba(0, 0, 0, 0.78);
+}
+
+.haut-btn {
+  position: relative;
+  border: 1px solid rgba(173, 141, 84, 0.55);
+  background: linear-gradient(180deg, rgba(31, 35, 47, 0.88) 0%, rgba(18, 20, 28, 0.92) 100%);
+  color: #e9dfca;
+  transition: all 140ms ease;
+  box-shadow: inset 0 1px 0 rgba(235, 204, 132, 0.14);
+}
+
+.haut-btn:hover {
+  border-color: #e2be6b;
+  color: #fff6de;
+  background: linear-gradient(180deg, rgba(40, 62, 50, 0.9) 0%, rgba(22, 35, 29, 0.95) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(235, 204, 132, 0.35),
+    0 0 18px rgba(46, 154, 92, 0.25);
+  transform: translateY(-1px);
+}
+
+.haut-btn:active {
+  transform: translateY(0px);
+}
+
+.haut-btn-danger:hover {
+  border-color: #d96b6b;
+  background: linear-gradient(180deg, rgba(72, 28, 31, 0.92) 0%, rgba(42, 16, 18, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(240, 140, 140, 0.28),
+    0 0 18px rgba(185, 45, 45, 0.28);
+}
+
+/* Custom medieval brass range slider */
+input[type='range'].haut-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 1px;
+  background: #232734;
+  border: 1px solid #6c5a3b;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].haut-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 18px;
+  background: linear-gradient(180deg, #f0cf7b 0%, #a88234 100%);
+  border: 1px solid #2b2110;
+  box-shadow: 0 0 6px rgba(232, 193, 90, 0.4);
+  cursor: pointer;
+}
+
+input[type='range'].haut-slider::-moz-range-thumb {
+  width: 14px;
+  height: 18px;
+  border-radius: 0;
+  background: linear-gradient(180deg, #f0cf7b 0%, #a88234 100%);
+  border: 1px solid #2b2110;
+  box-shadow: 0 0 6px rgba(232, 193, 90, 0.4);
+  cursor: pointer;
+}
+
+@keyframes soulsBandFade {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.75);
+  }
+  28% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes soulsTextExpand {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.14em;
+    transform: scale(0.94);
+    filter: blur(2px);
+  }
+  25% {
+    opacity: 1;
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: 0.34em;
+    transform: scale(1.06);
+    filter: blur(0px);
+  }
+}
+
+@keyframes fadeInSlow {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toastSlide {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  85% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+}
+
+@keyframes bubblePop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -92%) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+  }
+}
+
+.animate-souls-band {
+  animation: soulsBandFade 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-souls-text {
+  animation: soulsTextExpand 3.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-slow {
+  animation: fadeInSlow 0.85s ease forwards;
+}
+
+.animate-bubble-pop {
+  animation: bubblePop 0.18s ease-out forwards;
+}
