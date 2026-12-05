@@ -5,9 +5,14 @@
 
 **Explore the castle. Find the keys. Claim the Green Sash. Escape unseen.**
 
+## 🎮 Download The Game
+
+[⬇️ Download The Green Sash for Windows](https://github.com/Wiltadw/THE-GREEN-SASH-A-TALE-OF-HAUTDESERT/releases/latest)
+
+Download the installer, run it, and follow the installation instructions.
+
 </div>
 
----
 
 ## About the Game
 
