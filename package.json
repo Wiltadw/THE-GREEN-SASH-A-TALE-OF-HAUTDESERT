@@ -8,13 +8,17 @@
     "build": "vite build",
     "preview": "vite preview",
     "start": "electron .",
-    "dist": "npm run build && electron-builder --win nsis"
+    "dist": "npm run build && electron-builder --win nsis",
+    "mobile:sync": "npm run build && cap sync",
+    "mobile:android": "cap open android"
   },
   "dependencies": {
     "clsx": "2.1.1",
     "react": "19.2.6",
     "react-dom": "19.2.6",
-    "tailwind-merge": "3.4.0"
+    "tailwind-merge": "3.4.0",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/screen-orientation": "^7.0.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.1.17",
@@ -27,7 +31,9 @@
     "vite": "7.3.7",
     "vite-plugin-singlefile": "2.3.0",
     "electron": "^45.6.1",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^26.18.0",
+    "@capacitor/cli": "^7.4.3",
+    "@capacitor/android": "^7.4.3"
   },
   "main": "electron.cjs",
   "build": {

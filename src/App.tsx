@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { ScreenOrientation } from '@capacitor/screen-orientation';
 import { DeathScreen } from './components/DeathScreen';
 import { HudOverlay } from './components/HudOverlay';
+import { MobileControls } from './components/MobileControls';
 import { MainMenu } from './components/MainMenu';
 import { PauseMenu } from './components/PauseMenu';
 import { SettingsModal } from './components/SettingsModal';
@@ -54,6 +57,13 @@ export function App() {
   const [isRemapping, setIsRemapping] = useState(false);
 
   const icons = useMemo(() => buildUiIcons(), []);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    void ScreenOrientation.lock({ orientation: 'landscape' }).catch(() => {
+      // AndroidManifest also declares landscape as the native default.
+    });
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -151,6 +161,13 @@ export function App() {
           onPauseClick={() => engineRef.current?.pauseGame()}
           onDismissTutorial={() => engineRef.current?.dismissTutorial()}
           onAdvanceCutscene={() => engineRef.current?.advanceCutscene()}
+        />
+      )}
+
+      {hud.screen === 'playing' && !hud.inCutscene && (
+        <MobileControls
+          onMove={(x, y, sprint) => engineRef.current?.setTouchInput(x, y, sprint)}
+          onInteract={() => engineRef.current?.touchInteract()}
         />
       )}
 
