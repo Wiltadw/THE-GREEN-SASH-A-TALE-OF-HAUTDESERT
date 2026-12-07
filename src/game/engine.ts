@@ -86,6 +86,7 @@ export class GameEngine {
   private settings: GameSettings;
   private isListeningForKey = false;
   private pressedKeys = new Set<string>();
+  private touchInput = { x: 0, y: 0, sprint: false };
 
   private screen: ScreenMode = 'menu';
   private scene: SceneId = 'castle';
@@ -236,6 +237,24 @@ export class GameEngine {
     if (listening) this.pressedKeys.clear();
   }
 
+  public setTouchInput(x: number, y: number, sprint: boolean): void {
+    if (this.screen !== 'playing' || this.inCutscene) {
+      this.touchInput = { x: 0, y: 0, sprint: false };
+      return;
+    }
+    this.touchInput = { x, y, sprint };
+  }
+
+  public touchInteract(): void {
+    this.unlockAudio();
+    if (this.screen !== 'playing' || this.deathFreezeTimer > 0 || this.fadeDir === 'out') return;
+    if (this.inCutscene) {
+      this.advanceCutscene();
+      return;
+    }
+    this.tryInteract();
+  }
+
   public unlockAudio(): void {
     audio.unlock();
     if (this.screen === 'menu') {
@@ -295,6 +314,7 @@ export class GameEngine {
     if (this.screen !== 'playing' || this.deathFreezeTimer > 0) return;
     this.screen = 'paused';
     this.pressedKeys.clear();
+    this.touchInput = { x: 0, y: 0, sprint: false };
     audio.setPausedDuck(true);
     audio.playPause(true);
     this.emitHud();
@@ -304,6 +324,7 @@ export class GameEngine {
     if (this.screen !== 'paused') return;
     this.screen = 'playing';
     this.pressedKeys.clear();
+    this.touchInput = { x: 0, y: 0, sprint: false };
     audio.setPausedDuck(false);
     audio.playPause(false);
     this.emitHud();
@@ -409,6 +430,7 @@ export class GameEngine {
 
   private onBlur = () => {
     this.pressedKeys.clear();
+    this.touchInput = { x: 0, y: 0, sprint: false };
   };
 
   private onResize = () => {
@@ -596,6 +618,8 @@ export class GameEngine {
     if (matchesAction(this.pressedKeys, 'down', b)) iy += 1;
     if (matchesAction(this.pressedKeys, 'left', b)) ix -= 1;
     if (matchesAction(this.pressedKeys, 'right', b)) ix += 1;
+    ix += this.touchInput.x;
+    iy += this.touchInput.y;
 
     const moving = ix !== 0 || iy !== 0;
     if (moving) {
@@ -612,7 +636,7 @@ export class GameEngine {
     }
 
     // Optional balanced sprint with gentle stamina bar
-    const wantsSprint = moving && matchesAction(this.pressedKeys, 'sprint', b);
+    const wantsSprint = moving && (matchesAction(this.pressedKeys, 'sprint', b) || this.touchInput.sprint);
     if (wantsSprint && !this.player.staminaExhausted && this.player.stamina > 1) {
       this.player.isSprinting = true;
       this.player.stamina = Math.max(0, this.player.stamina - 30 * dt);
