@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DeathScreen } from './components/DeathScreen';
 import { HudOverlay } from './components/HudOverlay';
+import { MobileControls } from './components/MobileControls';
 import { MainMenu } from './components/MainMenu';
 import { PauseMenu } from './components/PauseMenu';
 import { SettingsModal } from './components/SettingsModal';
@@ -151,6 +152,13 @@ export function App() {
           onPauseClick={() => engineRef.current?.pauseGame()}
           onDismissTutorial={() => engineRef.current?.dismissTutorial()}
           onAdvanceCutscene={() => engineRef.current?.advanceCutscene()}
+        />
+      )}
+
+      {hud.screen === 'playing' && !hud.inCutscene && (
+        <MobileControls
+          onMove={(x, y, sprint) => engineRef.current?.setTouchInput(x, y, sprint)}
+          onInteract={() => engineRef.current?.touchInteract()}
         />
       )}
 
