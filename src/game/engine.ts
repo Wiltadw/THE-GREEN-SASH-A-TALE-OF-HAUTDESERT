@@ -288,6 +288,7 @@ export class GameEngine {
     this.tutorialTimer = 12;
     this.worldTime = 0;
     this.pressedKeys.clear();
+    this.touchInput = { x: 0, y: 0, sprint: false };
 
     this.snapCameraToPlayer();
     this.seedAmbientParticles('castle');
@@ -336,6 +337,7 @@ export class GameEngine {
     audio.setPausedDuck(false);
     audio.setTension(0);
     this.pressedKeys.clear();
+    this.touchInput = { x: 0, y: 0, sprint: false };
     this.inCutscene = false;
     this.deathFreezeTimer = 0;
     this.bubbles = [];
@@ -542,6 +544,7 @@ export class GameEngine {
 
     // Victory cutscene sequence
     if (this.inCutscene) {
+      this.touchInput = { x: 0, y: 0, sprint: false };
       this.updateCutscene(dt);
       this.updateParticles(dt);
       this.updateCamera(dt);
