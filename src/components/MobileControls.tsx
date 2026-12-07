@@ -5,7 +5,6 @@ interface MobileControlsProps {
   onInteract: () => void;
 }
 
-const JOYSTICK_SIZE = 144;
 const DEAD_ZONE = 0.13;
 const SPRINT_THRESHOLD = 0.68;
 
