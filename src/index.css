@@ -206,7 +206,7 @@ input[type='range'].haut-slider::-moz-range-thumb {
 .mobile-controls { display: none; }
 @media (pointer: coarse) and (orientation: landscape) {
   .mobile-controls { display: block; }
-  html, body, #root { overscroll-behavior: none; touch-action: pan-x pan-y; }
+  html, body, #root { overscroll-behavior: none; touch-action: none; }
   .mobile-joystick {
     position: fixed;
     left: clamp(24px, 6vw, 64px);
