@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { ScreenOrientation } from '@capacitor/screen-orientation';
 import { DeathScreen } from './components/DeathScreen';
 import { HudOverlay } from './components/HudOverlay';
 import { MobileControls } from './components/MobileControls';
@@ -55,6 +57,13 @@ export function App() {
   const [isRemapping, setIsRemapping] = useState(false);
 
   const icons = useMemo(() => buildUiIcons(), []);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    void ScreenOrientation.lock({ orientation: 'landscape' }).catch(() => {
+      // AndroidManifest also declares landscape as the native default.
+    });
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
