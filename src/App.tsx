@@ -151,7 +151,7 @@ export function App() {
 
   return (
     <div
-      className="relative w-screen h-screen overflow-hidden bg-[#0b0c11]"
+      className="relative w-screen h-[100dvh] overflow-hidden bg-[#0b0c11]"
       onPointerDown={handleUnlockAudio}
     >
       {/* Full-viewport crisp integer-scaled pixel-art canvas */}
