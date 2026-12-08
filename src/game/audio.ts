@@ -29,6 +29,9 @@ class AudioManager {
   private tension = 0; // 0..1 Lady Bertilak proximity/chase intensity
   private mutedByPause = false;
   private unlocked = false;
+  private noiseBuffer: AudioBuffer | null = null;
+  private lifecycleBound = false;
+  private suspendedByLifecycle = false;
 
 
   public applySettings(settings: GameSettings): void {
@@ -75,6 +78,7 @@ class AudioManager {
           return false;
         }
         this.initializeContext(AudioCtx);
+        this.bindLifecycle();
       }
 
       const ctx = this.ctx!;
@@ -102,7 +106,15 @@ class AudioManager {
 
   private initializeContext(AudioCtx: typeof AudioContext): void {
     this.stopScheduler();
-    this.ctx = new AudioCtx();
+    // 'playback' asks the OS for larger output buffers. Android WebViews underrun (audible
+    // crackle) with the default small 'interactive' buffer when the main thread is busy
+    // rendering the canvas and creating many short-lived oscillator nodes.
+    try {
+      this.ctx = new AudioCtx({ latencyHint: 'playback' });
+    } catch {
+      this.ctx = new AudioCtx();
+    }
+    this.noiseBuffer = this.createNoiseBuffer(this.ctx);
     this.ctx.onstatechange = this.handleContextStateChange;
 
     this.masterGain = this.ctx.createGain();
@@ -116,10 +128,9 @@ class AudioManager {
     comp.attack.value = 0.01;
     comp.release.value = 0.2;
 
-    this.reverbNode = this.createStoneReverb(this.ctx, 2.3, 2.8);
+    this.reverbNode = this.createStoneReverb(this.ctx, 1.7, 2.8);
     this.reverbSend = this.ctx.createGain();
-    // Keep the convolution tail subtle on mobile WebViews to avoid a noisy, overloaded mix.
-    this.reverbSend.gain.value = 0.10;
+    this.reverbSend.gain.value = 0.1;
 
     this.musicGain.connect(this.masterGain);
     this.musicGain.connect(this.reverbSend);
@@ -137,7 +148,6 @@ class AudioManager {
     const now = this.ctx.currentTime;
     const pauseFactor = this.mutedByPause ? 0.32 : 1.0;
     this.masterGain.gain.setTargetAtTime(this.muted ? 0 : this.masterVol, now, 0.04);
-    // Leave headroom for overlapping synthesized voices and the reverb return.
     this.musicGain.gain.setTargetAtTime(this.musicVol * 0.34 * pauseFactor, now, 0.08);
     this.sfxGain.gain.setTargetAtTime(this.sfxVol * 0.75, now, 0.03);
   }
@@ -171,21 +181,49 @@ class AudioManager {
   }
 
   private createStoneReverb(ctx: AudioContext, seconds: number, decay: number): ConvolverNode {
+    // Mono impulse response: a mono ConvolverNode costs roughly half of a stereo one, and the
+    // 2.3 s stereo version was ~50% of the whole music CPU cost (measured offline). Compensate
+    // the shorter/mono tail by a small gain boost so the perceived reverb level is unchanged.
     const len = Math.floor(ctx.sampleRate * seconds);
-    const impulse = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-      const data = impulse.getChannelData(ch);
-      let lp = 0;
-      for (let i = 0; i < len; i++) {
-        const env = Math.pow(1 - i / len, decay);
-        const white = Math.random() * 2 - 1;
-        lp = lp * 0.72 + white * 0.28; // warm stone damping
-        data[i] = lp * env;
-      }
+    const impulse = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = impulse.getChannelData(0);
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      const env = Math.pow(1 - i / len, decay);
+      const white = Math.random() * 2 - 1;
+      lp = lp * 0.72 + white * 0.28; // warm stone damping
+      data[i] = lp * env * 1.25;
     }
     const conv = ctx.createConvolver();
     conv.buffer = impulse;
     return conv;
+  }
+
+  private createNoiseBuffer(ctx: AudioContext): AudioBuffer {
+    const len = Math.floor(ctx.sampleRate * 2);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  /** Suspend audio while the app/tab is in the background and resume on return (Android). */
+  private bindLifecycle(): void {
+    if (this.lifecycleBound || typeof document === 'undefined') return;
+    this.lifecycleBound = true;
+    document.addEventListener('visibilitychange', () => {
+      const ctx = this.ctx;
+      if (!ctx || ctx.state === 'closed') return;
+      if (document.hidden) {
+        if (ctx.state === 'running') {
+          this.suspendedByLifecycle = true;
+          void ctx.suspend().catch(() => {});
+        }
+      } else if (this.suspendedByLifecycle) {
+        this.suspendedByLifecycle = false;
+        void ctx.resume().catch(() => {});
+      }
+    });
   }
 
   private startScheduler(): void {
@@ -199,7 +237,7 @@ class AudioManager {
     this.scheduleAhead();
     this.schedulerTimer = window.setInterval(() => {
       this.scheduleAhead();
-    }, 90);
+    }, 100);
   }
 
   private stopScheduler(): void {
@@ -231,7 +269,7 @@ class AudioManager {
     if (this.nextStepTime < this.ctx.currentTime - 0.1) {
       this.nextStepTime = this.ctx.currentTime + 0.04;
     }
-    const lookAhead = 0.26;
+    const lookAhead = 0.45; // generous: survives main-thread stalls without dropping notes
     while (this.nextStepTime < this.ctx.currentTime + lookAhead) {
       this.playMusicStep(this.currentTrack, this.stepIndex, this.nextStepTime);
       this.stepIndex = (this.stepIndex + 1) % 64;
@@ -1133,7 +1171,6 @@ class AudioManager {
     this.stopScheduler();
     try {
       if (this.ctx) this.ctx.onstatechange = null;
-      this.ambientSource?.stop();
       void this.ctx?.close().catch(() => {});
     } catch {
       // ignore
@@ -1145,9 +1182,6 @@ class AudioManager {
     this.reverbNode = null;
     this.reverbSend = null;
     this.noiseBuffer = null;
-    this.ambientSource = null;
-    this.ambientGain = null;
-    this.ambientFilter = null;
     this.unlocked = false;
     this.setStatus('locked');
   }

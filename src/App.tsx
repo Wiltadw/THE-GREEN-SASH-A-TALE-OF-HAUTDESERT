@@ -212,6 +212,7 @@ export function App() {
         <MobileControls
           onMove={(x, y, sprint) => engineRef.current?.setTouchInput(x, y, sprint)}
           onInteract={() => engineRef.current?.touchInteract()}
+          stamina={hud.stamina}
         />
       )}
 

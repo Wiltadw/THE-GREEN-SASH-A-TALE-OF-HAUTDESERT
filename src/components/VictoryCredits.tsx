@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { audio } from '../game/audio';
 import { PentangleDivider, PentangleEmblem } from './PentangleDivider';
 
@@ -22,9 +22,11 @@ export const VictoryScreen: React.FC<VictoryProps> = ({
   shieldIcon,
   onViewCredits,
 }) => {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  useTouchScrollFallback(scrollRef);
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-[#07090f]/58 backdrop-blur-[1px]">
-      <div className="haut-panel w-full max-w-lg p-8 sm:p-10 text-center flex flex-col items-center gap-4 animate-fade-slow">
+    <div ref={scrollRef} className="victory-scroll fixed inset-0 z-30 overflow-y-auto p-3 sm:p-4 bg-[#07090f]/85">
+      <div className="haut-panel mx-auto my-2 w-full max-w-lg p-5 sm:p-10 text-center flex flex-col items-center gap-4 animate-fade-slow">
         <div className="flex items-center gap-4">
           <img src={shieldIcon} alt="Pentangle Shield" className="w-8 h-8 pixel-canvas" />
           <img
@@ -77,9 +79,57 @@ interface CreditsProps {
   onPlayAgain: () => void;
 }
 
+/**
+ * Drag-to-scroll safety net for touch. Native panning (touch-action: pan-y) is the normal
+ * path: the browser then fires `pointercancel` and this handler stands down. If something
+ * stops native panning (pointermoves keep arriving, scrollTop does not change), we scroll
+ * the container ourselves so Credits can never get stuck on a phone.
+ */
+function useTouchScrollFallback(ref: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let id: number | null = null;
+    let startY = 0;
+    let startTop = 0;
+    let active = false;
+    const down = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') return;
+      id = e.pointerId;
+      startY = e.clientY;
+      startTop = el.scrollTop;
+      active = false;
+    };
+    const move = (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      const dy = startY - e.clientY;
+      if (!active && Math.abs(dy) > 12) active = true;
+      if (active) el.scrollTop = startTop + dy;
+    };
+    const end = (e: PointerEvent) => {
+      if (e.pointerId === id) id = null;
+    };
+    el.addEventListener('pointerdown', down, { passive: true });
+    el.addEventListener('pointermove', move, { passive: true });
+    el.addEventListener('pointerup', end, { passive: true });
+    el.addEventListener('pointercancel', end, { passive: true });
+    return () => {
+      el.removeEventListener('pointerdown', down);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', end);
+      el.removeEventListener('pointercancel', end);
+    };
+  }, [ref]);
+}
+
 export const CreditsScreen: React.FC<CreditsProps> = ({ onMainMenu, onPlayAgain }) => {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  useTouchScrollFallback(scrollRef);
   return (
-    <div className="fixed inset-0 z-30 overflow-y-auto overscroll-y-contain p-3 sm:p-4 bg-[#07090f]/68 backdrop-blur-[2px]">
+    <div
+      ref={scrollRef}
+      className="credits-scroll fixed inset-0 z-30 overflow-y-auto overscroll-y-contain p-3 sm:p-4 bg-[#07090f]/85"
+    >
       <div className="haut-panel mx-auto my-2 w-full max-w-lg p-5 sm:p-11 text-center flex flex-col items-center gap-4 sm:gap-6 animate-fade-slow">
         <div className="flex flex-col items-center">
           <PentangleEmblem size={30} className="mb-3 opacity-90" />

@@ -646,6 +646,9 @@ export class GameEngine {
       if (this.player.stamina <= 0) {
         this.player.staminaExhausted = true;
         this.player.isSprinting = false;
+        // A locked mobile sprint must stay unlocked after exhaustion; the player
+        // must explicitly tap Sprint again once stamina has recovered.
+        this.touchInput.sprint = false;
       }
     } else {
       this.player.isSprinting = false;
