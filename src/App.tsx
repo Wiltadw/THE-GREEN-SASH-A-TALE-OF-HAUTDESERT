@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
+import { App as CapacitorApp } from '@capacitor/app';
+import { StatusBar } from '@capacitor/status-bar';
 import { ScreenOrientation } from '@capacitor/screen-orientation';
 import { DeathScreen } from './components/DeathScreen';
 import { HudOverlay } from './components/HudOverlay';
@@ -60,10 +62,47 @@ export function App() {
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
+
     void ScreenOrientation.lock({ orientation: 'landscape' }).catch(() => {
       // AndroidManifest also declares landscape as the native default.
     });
-  }, []);
+
+    // Hide the Android status bar so the game can use the full landscape viewport.
+    void StatusBar.hide().catch(() => {
+      // Some Android versions/device policies may not allow this request.
+    });
+
+    let listener: { remove: () => Promise<void> } | undefined;
+    void CapacitorApp.addListener('backButton', () => {
+      // Android back should navigate through the game's UI, not immediately close it.
+      if (settingsOpen) {
+        setSettingsOpen(false);
+        return;
+      }
+
+      if (hud.screen === 'playing') {
+        engineRef.current?.pauseGame();
+        return;
+      }
+
+      if (hud.screen === 'paused') {
+        engineRef.current?.resumeGame();
+        return;
+      }
+
+      if (hud.screen === 'dead' || hud.screen === 'victory' || hud.screen === 'credits' || hud.screen === 'exited') {
+        engineRef.current?.returnToMainMenu();
+      }
+      // On the main menu, leave the app open rather than unexpectedly exiting.
+    }).then((handle) => {
+      listener = handle;
+    });
+
+    return () => {
+      void listener?.remove();
+      void StatusBar.show().catch(() => undefined);
+    };
+  }, [settingsOpen, hud.screen]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
