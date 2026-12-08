@@ -146,14 +146,10 @@ class AudioManager {
     this.musicGain.gain.setTargetAtTime(this.musicVol * 0.44 * pauseFactor, now, 0.08);
     this.sfxGain.gain.setTargetAtTime(this.sfxVol * 0.75, now, 0.03);
     if (this.ambientGain) {
-      const bedLevel =
-        this.currentTrack === 'hunting'
-          ? 0.085
-          : this.currentTrack === 'menu'
-            ? 0.065
-            : this.currentTrack === 'castle'
-              ? 0.04
-              : 0.0;
+      // The generated white-noise ambience was perceived as harsh static on Android
+      // WebView speakers. Keep the ambient layer silent until a proper recorded ambience
+      // track is available; musical instruments and sound effects remain enabled.
+      const bedLevel = 0.0;
       this.ambientGain.gain.setTargetAtTime(bedLevel * (this.mutedByPause ? 0.35 : 1), now, 0.4);
     }
     if (this.ambientFilter) {
