@@ -79,8 +79,8 @@ interface CreditsProps {
 
 export const CreditsScreen: React.FC<CreditsProps> = ({ onMainMenu, onPlayAgain }) => {
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-[#07090f]/68 backdrop-blur-[2px]">
-      <div className="haut-panel w-full max-w-lg p-8 sm:p-11 text-center flex flex-col items-center gap-6 animate-fade-slow">
+    <div className="fixed inset-0 z-30 overflow-y-auto overscroll-y-contain p-3 sm:p-4 bg-[#07090f]/68 backdrop-blur-[2px]">
+      <div className="haut-panel mx-auto my-2 w-full max-w-lg p-5 sm:p-11 text-center flex flex-col items-center gap-4 sm:gap-6 animate-fade-slow">
         <div className="flex flex-col items-center">
           <PentangleEmblem size={30} className="mb-3 opacity-90" />
           <h2 className="font-medieval font-bold text-2xl sm:text-3xl tracking-[0.22em] uppercase text-[#f5dc93]">
