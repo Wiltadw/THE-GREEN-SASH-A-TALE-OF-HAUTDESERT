@@ -6,6 +6,7 @@
   #root {
     width: 100%;
     height: 100%;
+    min-height: 100%;
     margin: 0;
     padding: 0;
     overflow: hidden;
@@ -275,4 +276,21 @@ input[type='range'].haut-slider::-moz-range-thumb {
   .mobile-interact:active { transform: scale(.96); filter: brightness(1.2); }
   .mobile-interact-icon { font-size: 22px; line-height: 1; }
   .mobile-joystick, .mobile-interact { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+}
+
+
+/* Android WebView viewport sizing: use the real dynamic viewport in landscape. */
+html,
+body,
+#root {
+  min-height: 100dvh;
+  min-height: 100svh;
+}
+
+@media (pointer: coarse) {
+  body {
+    width: 100vw;
+    height: 100dvh;
+    min-height: 100svh;
+  }
 }
