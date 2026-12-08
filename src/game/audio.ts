@@ -118,7 +118,8 @@ class AudioManager {
 
     this.reverbNode = this.createStoneReverb(this.ctx, 2.3, 2.8);
     this.reverbSend = this.ctx.createGain();
-    this.reverbSend.gain.value = 0.28;
+    // Keep the convolution tail subtle on mobile WebViews to avoid a noisy, overloaded mix.
+    this.reverbSend.gain.value = 0.10;
 
     this.musicGain.connect(this.masterGain);
     this.musicGain.connect(this.reverbSend);
@@ -136,7 +137,8 @@ class AudioManager {
     const now = this.ctx.currentTime;
     const pauseFactor = this.mutedByPause ? 0.32 : 1.0;
     this.masterGain.gain.setTargetAtTime(this.muted ? 0 : this.masterVol, now, 0.04);
-    this.musicGain.gain.setTargetAtTime(this.musicVol * 0.44 * pauseFactor, now, 0.08);
+    // Leave headroom for overlapping synthesized voices and the reverb return.
+    this.musicGain.gain.setTargetAtTime(this.musicVol * 0.34 * pauseFactor, now, 0.08);
     this.sfxGain.gain.setTargetAtTime(this.sfxVol * 0.75, now, 0.03);
   }
 
@@ -485,7 +487,7 @@ class AudioManager {
 
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(vol, t + 0.55);
-    g.gain.setValueAtTime(vol * 0.88, t + dur - 0.8);
+    g.gain.linearRampToValueAtTime(vol * 0.88, t + dur - 0.8);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
 
     o1.connect(filter);
@@ -517,7 +519,7 @@ class AudioManager {
 
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(vol, t + 0.14);
-    g.gain.setValueAtTime(vol * 0.82, t + Math.max(0.18, dur - 0.3));
+    g.gain.linearRampToValueAtTime(vol * 0.82, t + Math.max(0.18, dur - 0.3));
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
 
     osc.connect(g);
