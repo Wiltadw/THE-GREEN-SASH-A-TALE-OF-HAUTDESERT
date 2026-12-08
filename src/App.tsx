@@ -67,10 +67,13 @@ export function App() {
       // AndroidManifest also declares landscape as the native default.
     });
 
-    // Hide the Android status bar so the game can use the full landscape viewport.
-    void StatusBar.hide().catch(() => {
-      // Some Android versions/device policies may not allow this request.
-    });
+    return () => {
+      void StatusBar.show().catch(() => undefined);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
 
     let listener: { remove: () => Promise<void> } | undefined;
     void CapacitorApp.addListener('backButton', () => {
@@ -100,7 +103,6 @@ export function App() {
 
     return () => {
       void listener?.remove();
-      void StatusBar.show().catch(() => undefined);
     };
   }, [settingsOpen, hud.screen]);
 
