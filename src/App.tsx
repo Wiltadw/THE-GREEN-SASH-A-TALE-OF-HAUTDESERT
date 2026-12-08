@@ -66,6 +66,9 @@ export function App() {
     void ScreenOrientation.lock({ orientation: 'landscape' }).catch(() => {
       // AndroidManifest also declares landscape as the native default.
     });
+    void StatusBar.hide().catch(() => {
+      // Some Android versions/device policies may not allow this request.
+    });
 
     return () => {
       void StatusBar.show().catch(() => undefined);
