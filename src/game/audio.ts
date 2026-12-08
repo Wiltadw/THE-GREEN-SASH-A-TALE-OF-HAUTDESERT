@@ -14,7 +14,6 @@ class AudioManager {
   private sfxGain: GainNode | null = null;
   private reverbNode: ConvolverNode | null = null;
   private reverbSend: GainNode | null = null;
-  private noiseBuffer: AudioBuffer | null = null;
 
   private masterVol = 0.78;
   private musicVol = 0.62;
@@ -31,10 +30,6 @@ class AudioManager {
   private mutedByPause = false;
   private unlocked = false;
 
-  // Ambient wind/hall air loop
-  private ambientSource: AudioBufferSourceNode | null = null;
-  private ambientGain: GainNode | null = null;
-  private ambientFilter: BiquadFilterNode | null = null;
 
   public applySettings(settings: GameSettings): void {
     this.masterVol = settings.masterVolume;
@@ -133,8 +128,6 @@ class AudioManager {
     this.masterGain.connect(comp);
     comp.connect(this.ctx.destination);
 
-    this.noiseBuffer = this.createNoiseBuffer(this.ctx, 2.5);
-    this.startAmbientBed();
     this.syncGains();
   }
 
@@ -145,18 +138,6 @@ class AudioManager {
     this.masterGain.gain.setTargetAtTime(this.muted ? 0 : this.masterVol, now, 0.04);
     this.musicGain.gain.setTargetAtTime(this.musicVol * 0.44 * pauseFactor, now, 0.08);
     this.sfxGain.gain.setTargetAtTime(this.sfxVol * 0.75, now, 0.03);
-    if (this.ambientGain) {
-      // The generated white-noise ambience was perceived as harsh static on Android
-      // WebView speakers. Keep the ambient layer silent until a proper recorded ambience
-      // track is available; musical instruments and sound effects remain enabled.
-      const bedLevel = 0.0;
-      this.ambientGain.gain.setTargetAtTime(bedLevel * (this.mutedByPause ? 0.35 : 1), now, 0.4);
-    }
-    if (this.ambientFilter) {
-      const freq =
-        this.currentTrack === 'hunting' ? 460 : this.currentTrack === 'menu' ? 320 : 190;
-      this.ambientFilter.frequency.setTargetAtTime(freq, now, 0.5);
-    }
   }
 
   public setPausedDuck(paused: boolean): void {
@@ -187,16 +168,6 @@ class AudioManager {
     }
   }
 
-  private createNoiseBuffer(ctx: AudioContext, duration: number): AudioBuffer {
-    const length = Math.floor(ctx.sampleRate * duration);
-    const buf = ctx.createBuffer(1, length, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < length; i++) {
-      data[i] = Math.random() * 2 - 1;
-    }
-    return buf;
-  }
-
   private createStoneReverb(ctx: AudioContext, seconds: number, decay: number): ConvolverNode {
     const len = Math.floor(ctx.sampleRate * seconds);
     const impulse = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -213,30 +184,6 @@ class AudioManager {
     const conv = ctx.createConvolver();
     conv.buffer = impulse;
     return conv;
-  }
-
-  private startAmbientBed(): void {
-    if (!this.ctx || !this.noiseBuffer || !this.musicGain) return;
-    const src = this.ctx.createBufferSource();
-    src.buffer = this.noiseBuffer;
-    src.loop = true;
-
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = 260;
-    filter.Q.value = 0.8;
-
-    const gain = this.ctx.createGain();
-    gain.gain.value = 0;
-
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(this.musicGain);
-    src.start();
-
-    this.ambientSource = src;
-    this.ambientFilter = filter;
-    this.ambientGain = gain;
   }
 
   private startScheduler(): void {
