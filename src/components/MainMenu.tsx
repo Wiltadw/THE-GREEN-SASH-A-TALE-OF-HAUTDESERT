@@ -19,14 +19,14 @@ export const MainMenu: React.FC<MainMenuProps> = ({
 }) => {
   return (
     <div
-      className="fixed inset-0 z-20 flex flex-col items-center justify-between py-10 sm:py-14 px-6 pointer-events-auto"
+      className="fixed inset-0 z-20 flex min-h-full flex-col items-center justify-between gap-8 overflow-y-auto overscroll-y-contain py-5 sm:py-10 px-5 sm:px-6 pointer-events-auto"
       onMouseDown={onUnlockAudio}
     >
       {/* Soft top & bottom gradient scrims so the animated Hautdesert Castle shines cleanly in the middle */}
       <div className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#07090f]/80 via-transparent to-[#07090f]/88" />
 
       {/* Title Lockup */}
-      <div className="relative z-10 flex flex-col items-center text-center mt-2 sm:mt-4 animate-fade-slow">
+      <div className="relative z-10 flex shrink-0 flex-col items-center text-center mt-1 sm:mt-4 animate-fade-slow">
         <div className="flex items-center gap-2.5 mb-3">
           <img
             src={shieldIcon}
@@ -58,7 +58,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
       </div>
 
       {/* Menu Actions */}
-      <div className="relative z-10 flex flex-col items-center w-full max-w-xs gap-3 mb-2">
+      <div className="relative z-10 flex shrink-0 flex-col items-center w-full max-w-xs gap-3 mb-2">
         <button
           type="button"
           onMouseEnter={() => {
