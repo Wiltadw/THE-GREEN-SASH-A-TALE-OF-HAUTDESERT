@@ -9,7 +9,11 @@
 
 [⬇️ Download The Green Sash for Windows](https://github.com/Wiltadw/THE-GREEN-SASH-A-TALE-OF-HAUTDESERT/releases/latest)
 
-Download the installer, run it, and follow the installation instructions.
+[⬇️ Download The Green Sash for Android (.apk)](https://github.com/Wiltadw/THE-GREEN-SASH-A-TALE-OF-HAUTDESERT/releases/download/android-v1.0.0/The-Green-Sash.apk)
+
+For Android: download the APK on your phone, open it, and allow installation from your browser or file manager if Android asks.
+
+Download the Windows installer, run it, and follow the installation instructions.
 
 </div>
 

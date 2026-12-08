@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
+import { App as CapacitorApp } from '@capacitor/app';
+import { StatusBar } from '@capacitor/status-bar';
 import { ScreenOrientation } from '@capacitor/screen-orientation';
 import { DeathScreen } from './components/DeathScreen';
 import { HudOverlay } from './components/HudOverlay';
@@ -60,10 +62,52 @@ export function App() {
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
+
     void ScreenOrientation.lock({ orientation: 'landscape' }).catch(() => {
       // AndroidManifest also declares landscape as the native default.
     });
+    void StatusBar.hide().catch(() => {
+      // Some Android versions/device policies may not allow this request.
+    });
+
+    return () => {
+      void StatusBar.show().catch(() => undefined);
+    };
   }, []);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+
+    let listener: { remove: () => Promise<void> } | undefined;
+    void CapacitorApp.addListener('backButton', () => {
+      // Android back should navigate through the game's UI, not immediately close it.
+      if (settingsOpen) {
+        setSettingsOpen(false);
+        return;
+      }
+
+      if (hud.screen === 'playing') {
+        engineRef.current?.pauseGame();
+        return;
+      }
+
+      if (hud.screen === 'paused') {
+        engineRef.current?.resumeGame();
+        return;
+      }
+
+      if (hud.screen === 'dead' || hud.screen === 'victory' || hud.screen === 'credits' || hud.screen === 'exited') {
+        engineRef.current?.returnToMainMenu();
+      }
+      // On the main menu, leave the app open rather than unexpectedly exiting.
+    }).then((handle) => {
+      listener = handle;
+    });
+
+    return () => {
+      void listener?.remove();
+    };
+  }, [settingsOpen, hud.screen]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -112,7 +156,7 @@ export function App() {
 
   return (
     <div
-      className="relative w-screen h-screen overflow-hidden bg-[#0b0c11]"
+      className="relative w-screen h-[100dvh] overflow-hidden bg-[#0b0c11]"
       onPointerDown={handleUnlockAudio}
     >
       {/* Full-viewport crisp integer-scaled pixel-art canvas */}
@@ -168,6 +212,7 @@ export function App() {
         <MobileControls
           onMove={(x, y, sprint) => engineRef.current?.setTouchInput(x, y, sprint)}
           onInteract={() => engineRef.current?.touchInteract()}
+          stamina={hud.stamina}
         />
       )}
 
